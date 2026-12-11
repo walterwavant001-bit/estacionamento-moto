@@ -3,16 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
 <title>Estacionamento de Moto</title>
-<meta name="claude:search" content="App de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. Um botão redondo em forma de bola de futebol abre o contrato de aluguel do espaço. Tela escura com lista das motos do dia e totais recebidos e a receber.">
+<meta name="claude:search" content="App de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. Um botão redondo em forma de bola de futebol abre o contrato de aluguel do espaço. Visual de programa hacker: fundo preto com chuva de zeros e uns verde neon, letras de terminal. Lista das motos do dia e totais recebidos e a receber.">
 <style>
   :root {
-    --bg: #0f172a; --card: #1e293b; --line: #334155; --txt: #f1f5f9; --sub: #94a3b8;
-    --verde: #22c55e; --verm: #ef4444; --amar: #facc15; --zap: #25d366;
+    --bg: #000; --card: rgba(0, 12, 4, .86); --line: #0f6b2e; --txt: #d4ffe0; --sub: #39ff88;
+    --verde: #00ff66; --verm: #ff3355; --amar: #e6ff3a; --zap: #00ff66; --neon: #00ff66; --campo: rgba(0, 20, 6, .9);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); }
+  body { margin: 0; font-family: "Share Tech Mono", ui-monospace, "Courier New", monospace; background: var(--bg); color: var(--txt); }
+  input, button { font-family: inherit; }
+  #chuva { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; background: #000; }
+  header, main { position: relative; }
+  header { background: rgba(0, 0, 0, .7); border-bottom: 1px solid var(--neon) !important; box-shadow: 0 0 18px rgba(0, 255, 102, .35); }
+  header h1 { color: var(--neon); text-shadow: 0 0 6px var(--neon), 0 0 18px rgba(0, 255, 102, .6); letter-spacing: 1px; }
+  header h1::after { content: "_"; animation: cursor 1s steps(1) infinite; }
+  @keyframes cursor { 50% { opacity: 0; } }
+  .card { border: 1px solid var(--line); box-shadow: 0 0 22px rgba(0, 255, 102, .12), inset 0 0 30px rgba(0, 255, 102, .05); backdrop-filter: blur(2px); }
+  h2, h3 { color: var(--neon); text-shadow: 0 0 6px rgba(0, 255, 102, .7); }
+  input[type=text]:focus, input[type=tel]:focus { outline: none; border-color: var(--neon); box-shadow: 0 0 10px rgba(0, 255, 102, .6); }
+  .enviar, .pronto a, a.zapbtn { box-shadow: 0 0 16px rgba(0, 255, 102, .7); text-transform: uppercase; letter-spacing: 1px; }
+  .resumo b { color: var(--neon); text-shadow: 0 0 6px rgba(0, 255, 102, .6); }
+  @media (prefers-reduced-motion: reduce) { header h1::after { animation: none; } }
   header { padding: 16px; text-align: center; border-bottom: 1px solid var(--line); }
   header h1 { margin: 0; font-size: 20px; }
   header p { margin: 4px 0 0; color: var(--sub); font-size: 13px; }
@@ -21,24 +36,24 @@
   label { display: block; font-size: 14px; color: var(--sub); margin: 14px 0 6px; }
   input[type=text], input[type=tel] {
     width: 100%; padding: 14px; font-size: 18px; border-radius: 10px; border: 1px solid var(--line);
-    background: #0b1220; color: var(--txt);
+    background: var(--campo); color: var(--txt);
   }
   #placa { text-transform: uppercase; letter-spacing: 3px; font-weight: 700; text-align: center; font-size: 24px; }
   .foto {
     display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px;
     width: 100%; min-height: 160px; border: 2px dashed var(--line); border-radius: 12px;
-    color: var(--sub); cursor: pointer; overflow: hidden; background: #0b1220; font-size: 16px;
+    color: var(--sub); cursor: pointer; overflow: hidden; background: var(--campo); font-size: 16px;
   }
   .foto img { width: 100%; display: block; }
   .foto .ico { font-size: 42px; }
   .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .opcoes button {
-    padding: 14px 8px; border-radius: 12px; border: 2px solid var(--line); background: #0b1220;
+    padding: 14px 8px; border-radius: 12px; border: 2px solid var(--line); background: var(--campo);
     color: var(--txt); font-size: 15px; cursor: pointer;
   }
   .opcoes button b { display: block; font-size: 22px; margin-top: 4px; }
-  .opcoes button.on { border-color: var(--amar); background: #3a3410; }
-  .opcoes.pago button.on.sim { border-color: var(--verde); background: #0f3a22; }
+  .opcoes button.on { border-color: var(--amar); background: rgba(60, 70, 0, .6); }
+  .opcoes.pago button.on.sim { border-color: var(--verde); background: rgba(0, 60, 20, .85); }
   .opcoes.pago button.on.nao { border-color: var(--verm); background: #3f1414; }
   .enviar {
     width: 100%; margin-top: 20px; padding: 18px; font-size: 20px; font-weight: 700; border: 0;
@@ -48,11 +63,11 @@
   .erro { color: var(--verm); font-size: 14px; min-height: 18px; margin-top: 8px; text-align: center; }
   h2 { font-size: 17px; margin: 0 0 10px; }
   .resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; text-align: center; }
-  .resumo div { background: #0b1220; border-radius: 10px; padding: 10px 4px; }
+  .resumo div { background: var(--campo); border-radius: 10px; padding: 10px 4px; }
   .resumo small { color: var(--sub); display: block; font-size: 12px; }
   .resumo b { font-size: 17px; }
   .item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-  .item img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; background: #0b1220; }
+  .item img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; background: var(--campo); }
   .item .info { flex: 1; min-width: 0; font-size: 14px; }
   .item .info b { font-size: 16px; letter-spacing: 1px; }
   .item .info span { color: var(--sub); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -61,24 +76,24 @@
   .tag.nao { background: var(--verm); color: #fff; }
   .zapmini { background: none; border: 0; font-size: 22px; cursor: pointer; }
   .vazio { color: var(--sub); text-align: center; padding: 10px; }
-  .pronto { margin-top: 14px; text-align: center; background: #0f3a22; border-radius: 12px; padding: 14px; }
+  .pronto { margin-top: 14px; text-align: center; background: rgba(0, 60, 20, .85); border-radius: 12px; padding: 14px; }
   .pronto p { margin: 0 0 10px; }
   .pronto a, a.zapbtn { display: block; padding: 16px; border-radius: 12px; background: var(--zap); color: #062b14; font-weight: 700; font-size: 18px; text-decoration: none; }
   .zapmini { text-decoration: none; }
   .vagas { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); gap: 4px; }
-  .vagas button { aspect-ratio: 1; border: 0; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; background: #14532d; color: #bbf7d0; padding: 0; }
-  .vagas button.ocup { background: #450a0a; color: #fca5a5; cursor: not-allowed; }
+  .vagas button { aspect-ratio: 1; border: 0; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(0, 80, 30, .75); color: #9dffc0; box-shadow: inset 0 0 6px rgba(0, 255, 102, .35); padding: 0; }
+  .vagas button.ocup { background: rgba(90, 0, 15, .8); color: #ff8fa3; cursor: not-allowed; }
   .vagas button.on { background: var(--amar); color: #1a1500; outline: 2px solid #fff; }
   .vagainfo { text-align: center; margin: 8px 0 0; font-size: 15px; }
   .vagainfo b { color: var(--amar); font-size: 20px; }
-  .check { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #0b1220; font-size: 17px; cursor: pointer; margin-top: 14px; }
+  .check { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--campo); font-size: 17px; cursor: pointer; margin-top: 14px; }
   .check input { width: 26px; height: 26px; }
   .papel { background: #fef9c3; color: #1c1917; border-radius: 10px; padding: 12px; margin: 0 0 12px; font-size: 15px; }
   .papel b { display: block; font-size: 34px; line-height: 1.1; }
   .vg { background: var(--amar); color: #1a1500; border-radius: 6px; padding: 1px 6px; font-weight: 700; margin-right: 4px; }
   .sair { background: #475569; color: #fff; }
   h3 { font-size: 15px; color: var(--sub); margin: 16px 0 4px; }
-  .saidabox { background: #0f3a22; border: 2px solid var(--verde); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 8px; }
+  .saidabox { background: rgba(0, 60, 20, .85); border: 2px solid var(--verde); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 8px; }
   .saidabox .grande { font-size: 26px; font-weight: 800; margin: 4px 0; }
   .saidabox .ok { display: inline-block; background: var(--verde); color: #052e16; font-weight: 800; padding: 6px 12px; border-radius: 10px; margin: 6px 0 12px; font-size: 17px; }
   .saidabox .cap { color: var(--amar); margin: 0 0 10px; }
@@ -95,7 +110,7 @@
   .item { flex-wrap: wrap; }
   .acoes { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
   .acoes .tag { padding: 10px 4px; font-size: 13px; }
-  .st { display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 4px; border-radius: 10px; font-size: 13px; font-weight: 800; text-decoration: none; border: 2px solid var(--line); color: var(--sub); background: #0b1220; }
+  .st { display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 4px; border-radius: 10px; font-size: 13px; font-weight: 800; text-decoration: none; border: 2px solid var(--line); color: var(--sub); background: var(--campo); }
   .st.sim.on { background: var(--verde); border-color: var(--verde); color: #052e16; }
   .st.nao.on { background: var(--verm); border-color: var(--verm); color: #fff; }
   .info strong { color: var(--txt); }
@@ -106,6 +121,7 @@
 </style>
 </head>
 <body>
+<canvas id="chuva" aria-hidden="true"></canvas>
 <header>
   <h1>🏍️ Estacionamento de Moto</h1>
   <p id="hoje"></p>
@@ -428,6 +444,41 @@ $('vagas').addEventListener('click', e => {
 });
 
 mostrar();
+
+{
+  // chuva de 0 e 1 no fundo
+  const cv = document.getElementById('chuva'), ctx = cv.getContext('2d');
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let colunas = [], tam = 16, w = 0, h = 0, ultimo = 0;
+  function medir() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tam = w < 500 ? 14 : 18;
+    colunas = Array.from({ length: Math.ceil(w / tam) }, () => Math.random() * (h / tam) * 1.4 - h / tam * .4);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+  }
+  function quadro(t) {
+    requestAnimationFrame(quadro);
+    if (t - ultimo < 50) return;
+    ultimo = t;
+    ctx.fillStyle = 'rgba(0, 0, 0, .08)'; ctx.fillRect(0, 0, w, h);
+    ctx.font = tam + 'px "Share Tech Mono", monospace';
+    colunas.forEach((y, i) => {
+      const ch = Math.random() < .5 ? '0' : '1', x = i * tam;
+      ctx.fillStyle = '#d9ffe6'; ctx.shadowColor = '#00ff66'; ctx.shadowBlur = 8;
+      ctx.fillText(ch, x, y * tam);
+      ctx.shadowBlur = 0; ctx.fillStyle = '#00ff66';
+      ctx.fillText(Math.random() < .5 ? '0' : '1', x, (y - 1) * tam);
+      colunas[i] = y * tam > h && Math.random() > .975 ? 0 : y + 1;
+    });
+  }
+  medir(); addEventListener('resize', medir);
+  if (parado) {
+    ctx.font = tam + 'px monospace'; ctx.fillStyle = 'rgba(0, 255, 102, .35)';
+    for (let x = 0; x < w; x += tam) for (let y = tam; y < h; y += tam * 1.4) if (Math.random() < .3) ctx.fillText(Math.random() < .5 ? '0' : '1', x, y);
+  } else requestAnimationFrame(quadro);
+}
 </script>
 </body>
 </html>
