@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Estacionamento de Moto</title>
+<meta name="claude:search" content="App de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. Tela escura com lista das motos do dia e totais recebidos e a receber.">
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --line: #334155; --txt: #f1f5f9; --sub: #94a3b8;
+    --verde: #22c55e; --verm: #ef4444; --amar: #facc15; --zap: #25d366;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); }
+  header { padding: 16px; text-align: center; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: var(--sub); font-size: 13px; }
+  main { max-width: 480px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: 14px; color: var(--sub); margin: 14px 0 6px; }
+  input[type=text], input[type=tel] {
+    width: 100%; padding: 14px; font-size: 18px; border-radius: 10px; border: 1px solid var(--line);
+    background: #0b1220; color: var(--txt);
+  }
+  #placa { text-transform: uppercase; letter-spacing: 3px; font-weight: 700; text-align: center; font-size: 24px; }
+  .foto {
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px;
+    width: 100%; min-height: 160px; border: 2px dashed var(--line); border-radius: 12px;
+    color: var(--sub); cursor: pointer; overflow: hidden; background: #0b1220; font-size: 16px;
+  }
+  .foto img { width: 100%; display: block; }
+  .foto .ico { font-size: 42px; }
+  .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opcoes button {
+    padding: 14px 8px; border-radius: 12px; border: 2px solid var(--line); background: #0b1220;
+    color: var(--txt); font-size: 15px; cursor: pointer;
+  }
+  .opcoes button b { display: block; font-size: 22px; margin-top: 4px; }
+  .opcoes button.on { border-color: var(--amar); background: #3a3410; }
+  .opcoes.pago button.on.sim { border-color: var(--verde); background: #0f3a22; }
+  .opcoes.pago button.on.nao { border-color: var(--verm); background: #3f1414; }
+  .enviar {
+    width: 100%; margin-top: 20px; padding: 18px; font-size: 20px; font-weight: 700; border: 0;
+    border-radius: 14px; background: var(--zap); color: #062b14; cursor: pointer;
+  }
+  .enviar:disabled { opacity: .45; }
+  .erro { color: var(--verm); font-size: 14px; min-height: 18px; margin-top: 8px; text-align: center; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; text-align: center; }
+  .resumo div { background: #0b1220; border-radius: 10px; padding: 10px 4px; }
+  .resumo small { color: var(--sub); display: block; font-size: 12px; }
+  .resumo b { font-size: 17px; }
+  .item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .item img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; background: #0b1220; }
+  .item .info { flex: 1; min-width: 0; font-size: 14px; }
+  .item .info b { font-size: 16px; letter-spacing: 1px; }
+  .item .info span { color: var(--sub); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 8px; border: 0; cursor: pointer; }
+  .tag.sim { background: var(--verde); color: #052e16; }
+  .tag.nao { background: var(--verm); color: #fff; }
+  .zapmini { background: none; border: 0; font-size: 22px; cursor: pointer; }
+  .vazio { color: var(--sub); text-align: center; padding: 10px; }
+  .pronto { margin-top: 14px; text-align: center; background: #0f3a22; border-radius: 12px; padding: 14px; }
+  .pronto p { margin: 0 0 10px; }
+  .pronto a, a.zapbtn { display: block; padding: 16px; border-radius: 12px; background: var(--zap); color: #062b14; font-weight: 700; font-size: 18px; text-decoration: none; }
+  .zapmini { text-decoration: none; }
+  .vagas { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); gap: 4px; }
+  .vagas button { aspect-ratio: 1; border: 0; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; background: #14532d; color: #bbf7d0; padding: 0; }
+  .vagas button.ocup { background: #450a0a; color: #fca5a5; cursor: not-allowed; }
+  .vagas button.on { background: var(--amar); color: #1a1500; outline: 2px solid #fff; }
+  .vagainfo { text-align: center; margin: 8px 0 0; font-size: 15px; }
+  .vagainfo b { color: var(--amar); font-size: 20px; }
+  .check { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #0b1220; font-size: 17px; cursor: pointer; margin-top: 14px; }
+  .check input { width: 26px; height: 26px; }
+  .papel { background: #fef9c3; color: #1c1917; border-radius: 10px; padding: 12px; margin: 0 0 12px; font-size: 15px; }
+  .papel b { display: block; font-size: 34px; line-height: 1.1; }
+  .vg { background: var(--amar); color: #1a1500; border-radius: 6px; padding: 1px 6px; font-weight: 700; margin-right: 4px; }
+  .sair { background: #475569; color: #fff; }
+  h3 { font-size: 15px; color: var(--sub); margin: 16px 0 4px; }
+  .saidabox { background: #0f3a22; border: 2px solid var(--verde); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 8px; }
+  .saidabox .grande { font-size: 26px; font-weight: 800; margin: 4px 0; }
+  .saidabox .ok { display: inline-block; background: var(--verde); color: #052e16; font-weight: 800; padding: 6px 12px; border-radius: 10px; margin: 6px 0 12px; font-size: 17px; }
+  .saidabox .cap { color: var(--amar); margin: 0 0 10px; }
+  .tag.receber { background: var(--amar); color: #1a1500; }
+  .feito { font-size: 12px; font-weight: 800; color: #052e16; background: var(--verde); padding: 6px 8px; border-radius: 8px; white-space: nowrap; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--verde); color: #052e16;
+    padding: 12px 18px; border-radius: 12px; font-weight: 700; display: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏍️ Estacionamento de Moto</h1>
+  <p id="hoje"></p>
+</header>
+
+<main>
+  <section class="card">
+    <label>1. Foto da placa</label>
+    <label class="foto" id="fotoBox" for="fotoInput" style="margin:0">
+      <span class="ico">📷</span>
+      <span>Toque para tirar a foto</span>
+    </label>
+    <input type="file" id="fotoInput" accept="image/*" capture="environment" hidden>
+
+    <label for="placa">2. Placa</label>
+    <input type="text" id="placa" maxlength="8" placeholder="ABC1D23" autocomplete="off">
+
+    <label for="nome">3. Nome da pessoa</label>
+    <input type="text" id="nome" placeholder="Ex.: João" autocomplete="off">
+
+    <label for="tel">4. WhatsApp (com DDD)</label>
+    <input type="tel" id="tel" placeholder="(11) 91234-5678" inputmode="numeric" autocomplete="off">
+
+    <label>5. Vaga <small>(verde = livre, vermelho = ocupada)</small></label>
+    <div class="vagas" id="vagas"></div>
+    <p class="vagainfo" id="vagainfo"></p>
+
+    <label class="check"><input type="checkbox" id="capacete"> 🪖 Guardar capacete</label>
+
+    <label>6. Serviço</label>
+    <div class="opcoes" id="servico">
+      <button type="button" data-v="20" class="on">Só moto<b>R$ 20</b></button>
+      <button type="button" data-v="25">Moto + banheiro<b>R$ 25</b></button>
+    </div>
+
+    <label>7. Já pagou?</label>
+    <div class="opcoes pago" id="pago">
+      <button type="button" data-v="sim" class="sim">✅ Pago</button>
+      <button type="button" data-v="nao" class="nao">⏳ Não pago</button>
+    </div>
+
+    <button class="enviar" id="enviar">Enviar no WhatsApp</button>
+    <div class="erro" id="erro"></div>
+    <div id="pronto" class="pronto" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>Motos de hoje</h2>
+    <div class="resumo">
+      <div><small>Motos</small><b id="rQtd">0</b></div>
+      <div><small>Recebido</small><b id="rPago">R$ 0</b></div>
+      <div><small>A receber</small><b id="rFalta">R$ 0</b></div>
+    </div>
+    <div id="saidaBox" class="saidabox" hidden></div>
+    <h3>No pátio agora</h3>
+    <div id="lista"></div>
+    <h3>Já saíram hoje</h3>
+    <div id="saiu"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CHAVE = 'estac_moto_v1';
+let foto = '';
+let valor = 20;
+let pago = '';
+let vaga = 0;
+const TOTAL_VAGAS = 100;
+
+function hojeStr(d = new Date()) { return d.toLocaleDateString('pt-BR'); }
+function hora(d) { return new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+function data(d) { return new Date(d).toLocaleDateString('pt-BR'); }
+function reais(n) { return 'R$ ' + n.toFixed(2).replace('.', ','); }
+
+let memoria = [];
+function carregar() {
+  try { return JSON.parse(localStorage.getItem(CHAVE)) || memoria.slice(); } catch { return memoria.slice(); }
+}
+function salvar(l) {
+  memoria = l.slice();
+  try { localStorage.setItem(CHAVE, JSON.stringify(l)); }
+  catch {
+    // memória cheia: guarda sem as fotos mais antigas
+    l.forEach((x, i) => { if (i < l.length - 20) x.foto = ''; });
+    try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch {}
+  }
+}
+
+$('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+
+// Foto: reduz o tamanho para caber no celular
+$('fotoInput').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 640, k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    foto = c.toDataURL('image/jpeg', 0.6);
+    $('fotoBox').innerHTML = '<img src="' + foto + '" alt="Foto da placa">';
+    URL.revokeObjectURL(img.src);
+    $('placa').focus();
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+// Placa só com letras e números
+$('placa').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+});
+
+// Telefone com máscara
+$('tel').addEventListener('input', e => {
+  let d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  if (d.length > 6) e.target.value = `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+  else if (d.length > 2) e.target.value = `(${d.slice(0,2)}) ${d.slice(2)}`;
+  else e.target.value = d;
+});
+
+function escolher(grupo, cb) {
+  $(grupo).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    $(grupo).querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    cb(b.dataset.v);
+  }));
+}
+escolher('servico', v => valor = Number(v));
+escolher('pago', v => pago = v);
+
+function mensagem(r) {
+  if (r.saida) {
+    return `Olá, ${r.nome}! 🏍️\n` +
+      `Sua moto saiu do estacionamento.\n\n` +
+      `Placa: ${r.placa}\n` +
+      (r.vaga ? `Vaga: ${r.vaga}\n` : '') +
+      `Entrada: ${data(r.entrada)} às ${hora(r.entrada)}\n` +
+      `Saída: ${data(r.saida)} às ${hora(r.saida)}\n` +
+      `Valor: ${reais(r.valor)}\n` +
+      `Situação: TUDO PAGO ✅\n\n` +
+      `Obrigado e volte sempre!`;
+  }
+  const serv = r.valor === 25 ? 'Estacionamento + banheiro' : 'Estacionamento';
+  const sit = r.pago ? 'PAGO ✅' : 'A PAGAR ⏳ (pagar na saída)';
+  return `Olá, ${r.nome}! 🏍️\n` +
+    `Sua moto foi registrada no estacionamento.\n\n` +
+    `Placa: ${r.placa}\n` +
+    (r.vaga ? `Vaga: ${r.vaga}\n` : '') +
+    (r.capacete ? `Capacete guardado: SIM (nº ${r.vaga})\n` : '') +
+    `Entrada: ${data(r.entrada)} às ${hora(r.entrada)}\n` +
+    `Serviço: ${serv}\n` +
+    `Valor: ${reais(r.valor)}\n` +
+    `Situação: ${sit}\n\n` +
+    `Guarde esta mensagem como comprovante. Obrigado!`;
+}
+
+function linkZap(r) {
+  let d = r.tel.replace(/\D/g, '');
+  if (d.length <= 11) d = '55' + d;
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(mensagem(r));
+}
+function pronto(r, texto) {
+  const box = $('pronto');
+  const papel = r.capacete && r.vaga ? `<div class="papel">🪖 Escreva no papel do capacete:<b>${r.vaga}</b>${esc(r.nome)}</div>` : '';
+  box.innerHTML = `${papel}<p>${texto}</p><a href="${linkZap(r)}" target="_blank" rel="noopener">Abrir WhatsApp de ${esc(r.nome)}</a>`;
+  box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+$('enviar').addEventListener('click', () => {
+  const placa = $('placa').value.trim();
+  const nome = $('nome').value.trim();
+  const tel = $('tel').value.replace(/\D/g, '');
+  let erro = '';
+  if (!placa || placa.length < 7) erro = 'Digite a placa (7 letras/números).';
+  else if (!nome) erro = 'Digite o nome da pessoa.';
+  else if (tel.length < 10) erro = 'Digite o WhatsApp com DDD.';
+  else if (!vaga) erro = 'Escolha a vaga.';
+  else if (ocupadas().has(vaga)) erro = 'A vaga ' + vaga + ' já está ocupada.';
+  else if (!pago) erro = 'Escolha se está pago ou não.';
+  $('erro').textContent = erro;
+  if (erro) return;
+
+  const r = { id: Date.now(), placa, nome, tel, valor, pago: pago === 'sim', foto, vaga, capacete: $('capacete').checked, entrada: new Date().toISOString() };
+  const l = carregar(); l.push(r); salvar(l);
+  limpar();
+  mostrar();
+  pronto(r, '✅ Moto ' + r.placa + ' registrada na vaga ' + r.vaga + '. Agora toque para mandar:');
+});
+
+function limpar() {
+  foto = ''; pago = '';
+  $('pronto').hidden = true;
+  $('fotoBox').innerHTML = '<span class="ico">📷</span><span>Toque para tirar a foto</span>';
+  $('fotoInput').value = '';
+  ['placa', 'nome', 'tel'].forEach(i => $(i).value = '');
+  $('pago').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+  $('capacete').checked = false;
+  vaga = 0;
+}
+
+function aviso(t) {
+  $('toast').textContent = t; $('toast').style.display = 'block';
+  setTimeout(() => $('toast').style.display = 'none', 2500);
+}
+
+function mostrar() {
+  desenharVagas();
+  const hoje = hojeStr();
+  const tudo = carregar();
+  const l = tudo.filter(r => hojeStr(new Date(r.entrada)) === hoje || (r.vaga && !r.saida)).reverse();
+  const doDia = tudo.filter(r => hojeStr(new Date(r.entrada)) === hoje);
+  $('rQtd').textContent = doDia.length;
+  $('rPago').textContent = reais(doDia.filter(r => r.pago).reduce((s, r) => s + r.valor, 0));
+  $('rFalta').textContent = reais(doDia.filter(r => !r.pago).reduce((s, r) => s + r.valor, 0));
+  const patio = l.filter(r => !r.saida);
+  const sairam = l.filter(r => r.saida).sort((a, b) => b.saida.localeCompare(a.saida));
+  $('lista').innerHTML = patio.length ? patio.map(item).join('') : '<div class="vazio">Nenhuma moto no pátio.</div>';
+  $('saiu').innerHTML = sairam.length ? sairam.map(item).join('') : '<div class="vazio">Ninguém saiu ainda.</div>';
+}
+function item(r) {
+  let botoes;
+  if (r.saida) {
+    botoes = `<span class="feito">✅ SAIU · PAGO</span>`;
+  } else {
+    botoes = `<button class="tag ${r.pago ? 'sim' : 'nao'}" data-id="${r.id}" data-acao="pago">${r.pago ? 'PAGO' : 'NÃO PAGO'}</button>` +
+      `<button class="tag ${r.pago ? 'sair' : 'receber'}" data-id="${r.id}" data-acao="sair">${r.pago ? 'SAIU' : 'RECEBER E SAIR'}</button>`;
+  }
+  return `
+    <div class="item">
+      ${r.foto ? `<img src="${r.foto}" alt="">` : '<img alt="">'}
+      <div class="info">
+        <b>${r.placa}</b>
+        <span>${r.vaga ? `<i class="vg">Vaga ${r.vaga}</i>` : ''}${r.capacete ? '🪖 ' : ''}${esc(r.nome)} · ${hora(r.entrada)} · ${reais(r.valor)}${r.saida ? ' · saiu ' + hora(r.saida) : ''}</span>
+      </div>
+      ${botoes}
+      <a class="zapmini" href="${linkZap(r)}" target="_blank" rel="noopener" title="Mandar no WhatsApp">💬</a>
+    </div>`;
+}
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('button[data-acao]'); if (!b) return;
+  const l = carregar(); const r = l.find(x => String(x.id) === b.dataset.id); if (!r) return;
+  if (b.dataset.acao === 'pago') {
+    r.pago = !r.pago; salvar(l); mostrar();
+    if (r.pago) pronto(r, '✅ ' + r.placa + ' marcada como PAGA. Quer mandar o comprovante?');
+    else aviso(r.placa + ' voltou para NÃO PAGO');
+  } else if (b.dataset.acao === 'sair') {
+    const txt = b.textContent;
+    if (b.dataset.ok !== '1') {
+      b.dataset.ok = '1';
+      b.textContent = r.pago ? 'CONFIRMA?' : 'RECEBEU ' + reais(r.valor) + '?';
+      setTimeout(() => { b.dataset.ok = ''; b.textContent = txt; }, 4000);
+      return;
+    }
+    r.pago = true;
+    r.saida = new Date().toISOString(); salvar(l); mostrar();
+    mostrarSaida(r);
+  }
+});
+
+function mostrarSaida(r) {
+  const box = $('saidaBox');
+  box.innerHTML =
+    `<div class="grande">${r.vaga ? 'Vaga ' + r.vaga : r.placa}</div>` +
+    `<div>${esc(r.nome)} · ${r.placa} · saiu às ${hora(r.saida)}</div>` +
+    `<div class="ok">✅ Já deixou tudo pago · ${reais(r.valor)}</div>` +
+    (r.capacete ? `<p class="cap">🪖 Devolver o capacete nº ${r.vaga}</p>` : '') +
+    `<a class="zapbtn" href="${linkZap(r)}" target="_blank" rel="noopener">Mandar comprovante de saída</a>`;
+  box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function ocupadas() {
+  return new Set(carregar().filter(r => r.vaga && !r.saida).map(r => r.vaga));
+}
+function desenharVagas() {
+  const oc = ocupadas();
+  if (!vaga || oc.has(vaga)) {
+    vaga = 0;
+    for (let i = 1; i <= TOTAL_VAGAS; i++) if (!oc.has(i)) { vaga = i; break; }
+  }
+  let h = '';
+  for (let i = 1; i <= TOTAL_VAGAS; i++) {
+    h += `<button type="button" data-v="${i}" class="${oc.has(i) ? 'ocup' : ''}${i === vaga ? ' on' : ''}"${oc.has(i) ? ' disabled' : ''}>${i}</button>`;
+  }
+  $('vagas').innerHTML = h;
+  $('vagainfo').innerHTML = vaga ? `Vaga escolhida: <b>${vaga}</b> · livres: ${TOTAL_VAGAS - oc.size}` : 'Estacionamento lotado!';
+}
+$('vagas').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  vaga = Number(b.dataset.v); desenharVagas();
+});
+
+mostrar();
+</script>
+</body>
+</html>
