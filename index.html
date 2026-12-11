@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
-<title>Estacionamento de Moto</title>
-<meta name="claude:search" content="App de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. A moto num quadradinho no título abre o contrato de aluguel do espaço com 3 toques. Visual de programa hacker: fundo preto com chuva de zeros e uns verde neon, letras de terminal. Lista das motos do dia e totais recebidos e a receber.">
+<title>Estacionamento Wavant · JP & TH</title>
+<meta name="claude:search" content="Estacionamento Wavant (associação JP e TH): app de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. A moto num quadradinho no título abre o contrato de aluguel do espaço com 3 toques. Visual de programa hacker: fundo preto com chuva de zeros e uns verde neon, letras de terminal. Lista das motos do dia e totais recebidos e a receber.">
 <style>
   :root {
     --bg: #000; --card: rgba(0, 12, 4, .86); --line: #0f6b2e; --txt: #d4ffe0; --sub: #39ff88;
@@ -111,6 +111,8 @@
   .moto.t1 { transform: scale(.92); box-shadow: 0 0 16px rgba(0, 255, 102, .9); }
   .moto.t2 { transform: scale(.86); box-shadow: 0 0 24px #00ff66, 0 0 40px rgba(0, 255, 102, .7); }
   .moto:focus-visible { outline: 3px solid var(--amar); outline-offset: 3px; }
+  .assoc { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 8px; font-size: 13px; letter-spacing: 1px; color: #000; background: var(--neon); border-radius: 6px; text-shadow: none; box-shadow: 0 0 10px rgba(0, 255, 102, .7); }
+  .assoc b { margin: 0 3px; }
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--verde); color: #052e16;
     padding: 12px 18px; border-radius: 12px; font-weight: 700; display: none;
@@ -120,7 +122,7 @@
 <body>
 <canvas id="chuva" aria-hidden="true"></canvas>
 <header>
-  <h1><button type="button" class="moto" id="moto" aria-label="Moto (toque 3 vezes para abrir o contrato)">🏍️</button> Estacionamento de Moto</h1>
+  <h1><button type="button" class="moto" id="moto" aria-label="Moto (toque 3 vezes para abrir o contrato)">🏍️</button> Estacionamento Wavant <span class="assoc" title="Associação de JP e TH">JP<b>&amp;</b>TH</span></h1>
   <p id="hoje"></p>
 </header>
 
@@ -267,7 +269,7 @@ function mensagem(r, tipo) {
   }
   if (r.saida) {
     return `Olá, ${r.nome}! 🏍️\n` +
-      `Sua moto saiu do estacionamento.\n\n` +
+      `Sua moto saiu do Estacionamento Wavant.\n\n` +
       `Placa: ${r.placa}\n` +
       (r.vaga ? `Vaga: ${r.vaga}\n` : '') +
       `Entrada: ${data(r.entrada)} às ${hora(r.entrada)}\n` +
@@ -279,7 +281,7 @@ function mensagem(r, tipo) {
   const serv = r.valor === 25 ? 'Estacionamento + banheiro' : 'Estacionamento';
   const sit = r.pago ? 'PAGO ✅' : 'A PAGAR ⏳ (pagar na saída)';
   return `Olá, ${r.nome}! 🏍️\n` +
-    `Sua moto foi registrada no estacionamento.\n\n` +
+    `Sua moto foi registrada no Estacionamento Wavant.\n\n` +
     `Placa: ${r.placa}\n` +
     (r.vaga ? `Vaga: ${r.vaga}\n` : '') +
     (r.capacete ? `Capacete guardado: SIM (nº ${r.vaga})\n` : '') +
@@ -293,7 +295,7 @@ function mensagem(r, tipo) {
 function linkZap(r, tipo) {
   let d = r.tel.replace(/\D/g, '');
   if (d.length <= 11) d = '55' + d;
-  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(mensagem(r, tipo));
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(mensagem(r, tipo) + '\n\n— Estacionamento Wavant · JP & TH');
 }
 function telBonito(t) {
   const d = t.replace(/\D/g, '');
