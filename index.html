@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
 <title>Estacionamento de Moto</title>
-<meta name="claude:search" content="App de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. Um botão redondo em forma de bola de futebol abre o contrato de aluguel do espaço. Visual de programa hacker: fundo preto com chuva de zeros e uns verde neon, letras de terminal. Lista das motos do dia e totais recebidos e a receber.">
+<meta name="claude:search" content="App de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. A moto num quadradinho no título abre o contrato de aluguel do espaço com 3 toques. Visual de programa hacker: fundo preto com chuva de zeros e uns verde neon, letras de terminal. Lista das motos do dia e totais recebidos e a receber.">
 <style>
   :root {
     --bg: #000; --card: rgba(0, 12, 4, .86); --line: #0f6b2e; --txt: #d4ffe0; --sub: #39ff88;
@@ -99,13 +99,6 @@
   .saidabox .cap { color: var(--amar); margin: 0 0 10px; }
   .tag.receber { background: var(--amar); color: #1a1500; }
   .feito { font-size: 12px; font-weight: 800; color: #052e16; background: var(--verde); padding: 6px 8px; border-radius: 8px; white-space: nowrap; }
-  .bola { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 68px; height: 68px; border-radius: 50%; display: block; text-decoration: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); z-index: 10; animation: quica 2.4s ease-in-out infinite; }
-  .bola svg { width: 100%; height: 100%; display: block; transition: transform .5s; }
-  .bola:hover svg, .bola:active svg { transform: rotate(180deg); }
-  .bola span { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--txt); background: var(--card); padding: 1px 8px; border-radius: 8px; white-space: nowrap; }
-  .bola:focus-visible { outline: 3px solid var(--amar); outline-offset: 3px; }
-  @keyframes quica { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  @media (prefers-reduced-motion: reduce) { .bola { animation: none; } }
   main { padding-bottom: 110px; }
   .item { flex-wrap: wrap; }
   .acoes { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
@@ -114,6 +107,10 @@
   .st.sim.on { background: var(--verde); border-color: var(--verde); color: #052e16; }
   .st.nao.on { background: var(--verm); border-color: var(--verm); color: #fff; }
   .info strong { color: var(--txt); }
+  .moto { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: 6px; vertical-align: middle; font-size: 24px; line-height: 1; background: rgba(0, 20, 6, .9); border: 2px solid var(--neon); border-radius: 8px; box-shadow: 0 0 10px rgba(0, 255, 102, .6), inset 0 0 8px rgba(0, 255, 102, .25); cursor: pointer; padding: 0; transition: transform .12s, box-shadow .12s; }
+  .moto.t1 { transform: scale(.92); box-shadow: 0 0 16px rgba(0, 255, 102, .9); }
+  .moto.t2 { transform: scale(.86); box-shadow: 0 0 24px #00ff66, 0 0 40px rgba(0, 255, 102, .7); }
+  .moto:focus-visible { outline: 3px solid var(--amar); outline-offset: 3px; }
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--verde); color: #052e16;
     padding: 12px 18px; border-radius: 12px; font-weight: 700; display: none;
@@ -123,7 +120,7 @@
 <body>
 <canvas id="chuva" aria-hidden="true"></canvas>
 <header>
-  <h1>🏍️ Estacionamento de Moto</h1>
+  <h1><button type="button" class="moto" id="moto" aria-label="Moto (toque 3 vezes para abrir o contrato)">🏍️</button> Estacionamento de Moto</h1>
   <p id="hoje"></p>
 </header>
 
@@ -182,7 +179,6 @@
     <div id="saiu"></div>
   </section>
 </main>
-<a class="bola" id="bola" href="contrato.pdf" target="_blank" rel="noopener" title="Contrato do estacionamento" aria-label="Abrir o contrato do estacionamento"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="bolaClip"><circle cx="50" cy="50" r="47"/></clipPath><radialGradient id="bolaLuz" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cbd5e1"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#bolaLuz)"/><g clip-path="url(#bolaClip)" fill="#111" stroke="#111" stroke-width="2" stroke-linejoin="round"><polygon points="50.0,35.0 64.3,45.4 58.8,62.1 41.2,62.1 35.7,45.4"/><line x1="50.0" y1="35.0" x2="50.0" y2="19.0"/><polygon points="50.0,19.0 37.6,10.0 42.4,-4.5 57.6,-4.5 62.4,10.0"/><polyline points="50.0,19.0 73.5,17.6 79.5,40.4"/><line x1="73.5" y1="17.6" x2="78.8" y2="10.4"/><line x1="64.3" y1="45.4" x2="79.5" y2="40.4"/><polygon points="79.5,40.4 84.2,25.9 99.5,25.9 104.2,40.4 91.8,49.4"/><polyline points="79.5,40.4 88.0,62.4 68.2,75.1"/><line x1="88.0" y1="62.4" x2="96.6" y2="65.1"/><line x1="58.8" y1="62.1" x2="68.2" y2="75.1"/><polygon points="68.2,75.1 83.5,75.1 88.2,89.6 75.9,98.6 63.5,89.6"/><polyline points="68.2,75.1 50.0,90.0 31.8,75.1"/><line x1="50.0" y1="90.0" x2="50.0" y2="99.0"/><line x1="41.2" y1="62.1" x2="31.8" y2="75.1"/><polygon points="31.8,75.1 36.5,89.6 24.1,98.6 11.8,89.6 16.5,75.1"/><polyline points="31.8,75.1 12.0,62.4 20.5,40.4"/><line x1="12.0" y1="62.4" x2="3.4" y2="65.1"/><line x1="35.7" y1="45.4" x2="20.5" y2="40.4"/><polygon points="20.5,40.4 8.2,49.4 -4.2,40.4 0.5,25.9 15.8,25.9"/><polyline points="20.5,40.4 26.5,17.6 50.0,19.0"/><line x1="26.5" y1="17.6" x2="21.2" y2="10.4"/></g><circle cx="50" cy="50" r="47" fill="none" stroke="#111" stroke-width="3"/></svg><span>Contrato</span></a>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -478,6 +474,25 @@ mostrar();
     ctx.font = tam + 'px monospace'; ctx.fillStyle = 'rgba(0, 255, 102, .35)';
     for (let x = 0; x < w; x += tam) for (let y = tam; y < h; y += tam * 1.4) if (Math.random() < .3) ctx.fillText(Math.random() < .5 ? '0' : '1', x, y);
   } else requestAnimationFrame(quadro);
+}
+
+{
+  // 3 toques na moto abrem o contrato
+  const m = document.getElementById('moto');
+  let toques = 0, timer;
+  m.addEventListener('click', () => {
+    toques++;
+    clearTimeout(timer);
+    m.classList.remove('t1', 't2');
+    if (toques >= 3) {
+      toques = 0;
+      const w = window.open('contrato.pdf', '_blank');
+      if (!w) location.href = 'contrato.pdf';
+      return;
+    }
+    m.classList.add('t' + toques);
+    timer = setTimeout(() => { toques = 0; m.classList.remove('t1', 't2'); }, 1500);
+  });
 }
 </script>
 </body>
