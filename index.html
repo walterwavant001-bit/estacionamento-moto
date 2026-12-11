@@ -92,6 +92,13 @@
   @keyframes quica { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @media (prefers-reduced-motion: reduce) { .bola { animation: none; } }
   main { padding-bottom: 110px; }
+  .item { flex-wrap: wrap; }
+  .acoes { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .acoes .tag { padding: 10px 4px; font-size: 13px; }
+  .st { display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 4px; border-radius: 10px; font-size: 13px; font-weight: 800; text-decoration: none; border: 2px solid var(--line); color: var(--sub); background: #0b1220; }
+  .st.sim.on { background: var(--verde); border-color: var(--verde); color: #052e16; }
+  .st.nao.on { background: var(--verm); border-color: var(--verm); color: #fff; }
+  .info strong { color: var(--txt); }
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--verde); color: #052e16;
     padding: 12px 18px; border-radius: 12px; font-weight: 700; display: none;
@@ -233,7 +240,19 @@ function escolher(grupo, cb) {
 escolher('servico', v => valor = Number(v));
 escolher('pago', v => pago = v);
 
-function mensagem(r) {
+function mensagem(r, tipo) {
+  if (tipo === 'status') {
+    const cab = r.pago
+      ? `Olá, ${r.nome}! ✅\nConfirmamos o pagamento do seu estacionamento.\n\n`
+      : `Olá, ${r.nome}! ⏳\nO estacionamento da sua moto ainda NÃO está pago.\n\n`;
+    return cab +
+      `Placa: ${r.placa}\n` +
+      (r.vaga ? `Vaga: ${r.vaga}\n` : '') +
+      `Entrada: ${data(r.entrada)} às ${hora(r.entrada)}\n` +
+      `Valor: ${reais(r.valor)}\n` +
+      `Situação: ${r.pago ? 'PAGO ✅' : 'NÃO PAGO ⏳ (pagar na saída)'}\n\n` +
+      (r.pago ? `Obrigado!` : `Qualquer dúvida, é só chamar.`);
+  }
   if (r.saida) {
     return `Olá, ${r.nome}! 🏍️\n` +
       `Sua moto saiu do estacionamento.\n\n` +
@@ -259,10 +278,14 @@ function mensagem(r) {
     `Guarde esta mensagem como comprovante. Obrigado!`;
 }
 
-function linkZap(r) {
+function linkZap(r, tipo) {
   let d = r.tel.replace(/\D/g, '');
   if (d.length <= 11) d = '55' + d;
-  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(mensagem(r));
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(mensagem(r, tipo));
+}
+function telBonito(t) {
+  const d = t.replace(/\D/g, '');
+  return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : t;
 }
 function pronto(r, texto) {
   const box = $('pronto');
@@ -328,29 +351,35 @@ function item(r) {
   if (r.saida) {
     botoes = `<span class="feito">✅ SAIU · PAGO</span>`;
   } else {
-    botoes = `<button class="tag ${r.pago ? 'sim' : 'nao'}" data-id="${r.id}" data-acao="pago">${r.pago ? 'PAGO' : 'NÃO PAGO'}</button>` +
-      `<button class="tag ${r.pago ? 'sair' : 'receber'}" data-id="${r.id}" data-acao="sair">${r.pago ? 'SAIU' : 'RECEBER E SAIR'}</button>`;
+    botoes = `<div class="acoes">` +
+      `<a class="st sim${r.pago ? ' on' : ''}" data-id="${r.id}" data-acao="marcar" data-v="sim" href="${linkZap({ ...r, pago: true }, 'status')}" target="_blank" rel="noopener">✅ PAGO</a>` +
+      `<a class="st nao${r.pago ? '' : ' on'}" data-id="${r.id}" data-acao="marcar" data-v="nao" href="${linkZap({ ...r, pago: false }, 'status')}" target="_blank" rel="noopener">⏳ NÃO PAGO</a>` +
+      `<button class="tag ${r.pago ? 'sair' : 'receber'}" data-id="${r.id}" data-acao="sair">${r.pago ? 'SAIU' : 'RECEBER E SAIR'}</button>` +
+      `</div>`;
   }
   return `
     <div class="item">
       ${r.foto ? `<img src="${r.foto}" alt="">` : '<img alt="">'}
       <div class="info">
         <b>${r.placa}</b>
-        <span>${r.vaga ? `<i class="vg">Vaga ${r.vaga}</i>` : ''}${r.capacete ? '🪖 ' : ''}${esc(r.nome)} · ${hora(r.entrada)} · ${reais(r.valor)}${r.saida ? ' · saiu ' + hora(r.saida) : ''}</span>
+        <span>${r.vaga ? `<i class="vg">Vaga ${r.vaga}</i>` : ''}${r.capacete ? '🪖 ' : ''}<strong>${esc(r.nome)}</strong></span>
+        <span>📱 ${esc(telBonito(r.tel))} · entrou ${hora(r.entrada)} · ${reais(r.valor)}${r.saida ? ' · saiu ' + hora(r.saida) : ''}</span>
       </div>
-      ${botoes}
-      <a class="zapmini" href="${linkZap(r)}" target="_blank" rel="noopener" title="Mandar no WhatsApp">💬</a>
+      ${r.saida ? botoes : ''}
+      <a class="zapmini" href="${linkZap(r)}" target="_blank" rel="noopener" title="Mandar o comprovante de novo">💬</a>
+      ${r.saida ? '' : botoes}
     </div>`;
 }
 function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 $('lista').addEventListener('click', e => {
-  const b = e.target.closest('button[data-acao]'); if (!b) return;
+  const b = e.target.closest('[data-acao]'); if (!b) return;
   const l = carregar(); const r = l.find(x => String(x.id) === b.dataset.id); if (!r) return;
-  if (b.dataset.acao === 'pago') {
-    r.pago = !r.pago; salvar(l); mostrar();
-    if (r.pago) pronto(r, '✅ ' + r.placa + ' marcada como PAGA. Quer mandar o comprovante?');
-    else aviso(r.placa + ' voltou para NÃO PAGO');
+  if (b.dataset.acao === 'marcar') {
+    // o link abre o WhatsApp da pessoa; aqui só grava a situação
+    r.pago = b.dataset.v === 'sim'; salvar(l);
+    aviso(r.nome + ': ' + (r.pago ? 'PAGO ✅' : 'NÃO PAGO ⏳') + ' · abrindo o WhatsApp');
+    setTimeout(mostrar, 400);
   } else if (b.dataset.acao === 'sair') {
     const txt = b.textContent;
     if (b.dataset.ok !== '1') {
