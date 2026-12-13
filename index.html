@@ -7,16 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
 <title>Estacionamento Wavant · JP & TH</title>
-<meta name="claude:search" content="Estacionamento Wavant (associação JP e TH): app de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. A moto num quadradinho no título abre o contrato de aluguel do espaço com 3 toques. Visual de programa hacker: fundo preto com chuva de zeros e uns verde neon, letras de terminal. Lista das motos do dia e totais recebidos e a receber.">
+<meta name="claude:search" content="Estacionamento Wavant (associação JP e TH): app de celular para estacionamento de moto. O atendente tira a foto da placa, digita placa, nome e WhatsApp do cliente, escolhe uma das 100 vagas num mapa, marca se guarda o capacete, escolhe o serviço (R$ 20 ou R$ 25 com banheiro) e se está pago, e manda o comprovante pelo WhatsApp. Na saída, marca que a moto saiu com tudo pago e libera a vaga. A moto num quadradinho no título abre o contrato de aluguel do espaço com 3 toques. Visual de programa hacker: fundo preto liso, letras de terminal verde neon. Lista das motos do dia e totais recebidos e a receber.">
 <style>
   :root {
     --bg: #000; --card: rgba(0, 12, 4, .86); --line: #0f6b2e; --txt: #d4ffe0; --sub: #39ff88;
     --verde: #00ff66; --verm: #ff3355; --amar: #e6ff3a; --zap: #00ff66; --neon: #00ff66; --campo: rgba(0, 20, 6, .9);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Share Tech Mono", ui-monospace, "Courier New", monospace; background: var(--bg); color: var(--txt); }
+  body { margin: 0; font-family: "Share Tech Mono", ui-monospace, "Courier New", monospace; background: #000; color: var(--txt); }
   input, button { font-family: inherit; }
-  #chuva { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; background: #000; }
   header, main { position: relative; }
   header { background: rgba(0, 0, 0, .7); border-bottom: 1px solid var(--neon) !important; box-shadow: 0 0 18px rgba(0, 255, 102, .35); }
   header h1 { color: var(--neon); text-shadow: 0 0 6px var(--neon), 0 0 18px rgba(0, 255, 102, .6); letter-spacing: 1px; }
@@ -120,7 +119,6 @@
 </style>
 </head>
 <body>
-<canvas id="chuva" aria-hidden="true"></canvas>
 <header>
   <h1><button type="button" class="moto" id="moto" aria-label="Moto (toque 3 vezes para abrir o contrato)">🏍️</button> Estacionamento Wavant <span class="assoc" title="Associação de JP e TH">JP<b>&amp;</b>TH</span></h1>
   <p id="hoje"></p>
@@ -442,41 +440,6 @@ $('vagas').addEventListener('click', e => {
 });
 
 mostrar();
-
-{
-  // chuva de 0 e 1 no fundo
-  const cv = document.getElementById('chuva'), ctx = cv.getContext('2d');
-  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let colunas = [], tam = 16, w = 0, h = 0, ultimo = 0;
-  function medir() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = innerWidth; h = innerHeight;
-    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    tam = w < 500 ? 14 : 18;
-    colunas = Array.from({ length: Math.ceil(w / tam) }, () => Math.random() * (h / tam) * 1.4 - h / tam * .4);
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-  }
-  function quadro(t) {
-    requestAnimationFrame(quadro);
-    if (t - ultimo < 50) return;
-    ultimo = t;
-    ctx.fillStyle = 'rgba(0, 0, 0, .08)'; ctx.fillRect(0, 0, w, h);
-    ctx.font = tam + 'px "Share Tech Mono", monospace';
-    colunas.forEach((y, i) => {
-      const ch = Math.random() < .5 ? '0' : '1', x = i * tam;
-      ctx.fillStyle = '#d9ffe6'; ctx.shadowColor = '#00ff66'; ctx.shadowBlur = 8;
-      ctx.fillText(ch, x, y * tam);
-      ctx.shadowBlur = 0; ctx.fillStyle = '#00ff66';
-      ctx.fillText(Math.random() < .5 ? '0' : '1', x, (y - 1) * tam);
-      colunas[i] = y * tam > h && Math.random() > .975 ? 0 : y + 1;
-    });
-  }
-  medir(); addEventListener('resize', medir);
-  if (parado) {
-    ctx.font = tam + 'px monospace'; ctx.fillStyle = 'rgba(0, 255, 102, .35)';
-    for (let x = 0; x < w; x += tam) for (let y = tam; y < h; y += tam * 1.4) if (Math.random() < .3) ctx.fillText(Math.random() < .5 ? '0' : '1', x, y);
-  } else requestAnimationFrame(quadro);
-}
 
 {
   // 3 toques na moto abrem o contrato
